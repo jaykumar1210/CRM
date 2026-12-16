@@ -8,7 +8,11 @@ if (isLoggedIn()) { header('Location: ' . BASE_URL . '/index.php'); exit; }
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = sanitize($_POST['username'] ?? '');
+    if (!verifyCSRFToken($_POST[CSRF_TOKEN_NAME] ?? null)) {
+        http_response_code(403);
+        exit('Invalid request');
+    }
+    $username = trim((string)($_POST['username'] ?? ''));
     $password = $_POST['password'] ?? '';
     if (empty($username) || empty($password)) {
         $error = 'Please enter both username and password.';
@@ -40,6 +44,7 @@ if (isset($_GET['timeout'])) $error = 'Your session expired. Please login again.
             <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
         <?php endif; ?>
         <form method="POST" class="login-form">
+            <input type="hidden" name="<?php echo CSRF_TOKEN_NAME; ?>" value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="form-group">
                 <label for="username">Username</label>
                 <input type="text" id="username" name="username" class="form-control" required autofocus value="<?php echo htmlspecialchars($username ?? ''); ?>">
@@ -50,14 +55,6 @@ if (isset($_GET['timeout'])) $error = 'Your session expired. Please login again.
             </div>
             <button type="submit" class="btn btn-primary btn-block">Sign In</button>
         </form>
-        <div class="login-footer">
-            <p><strong>Demo Credentials</strong></p>
-            <small>
-                Admin: <strong>admin</strong> / password123<br>
-                Manager: <strong>jsmith</strong> / password123<br>
-                Staff: <strong>mjones</strong> / password123
-            </small>
-        </div>
     </div>
 </div>
 </body>

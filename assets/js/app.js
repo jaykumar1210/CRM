@@ -48,7 +48,10 @@ async function ajaxRequest(url, method = 'GET', data = null) {
         method,
         headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
     };
-    if (data && method === 'POST') opts.body = JSON.stringify(data);
+    if (method === 'POST') {
+        opts.headers['X-CSRF-Token'] = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        if (data) opts.body = JSON.stringify(data);
+    }
     const response = await fetch(url, opts);
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'Request failed');
@@ -62,7 +65,7 @@ async function deleteRecord(type, id, name) {
     if (!confirm(`Delete this ${type}? This cannot be undone.`)) return;
 
     try {
-        const url = `${getBaseUrl()}/ajax/${type}s.php?action=delete&id=${id}`;
+        const url = `${getBaseUrl()}/ajax/${type === 'company' ? 'companies' : type + 's'}.php?action=delete&id=${id}`;
         const result = await ajaxRequest(url, 'POST');
         if (result.success) {
             showToast(`${capitalize(type)} deleted successfully`, 'success');
@@ -147,7 +150,8 @@ function capitalize(str) {
 }
 
 function getBaseUrl() {
-    const scripts = document.getElementsByTagName('script');
+    const configured = document.querySelector('meta[name="crm-base-url"]');
+    if (configured) return configured.content;
     // Detect base URL from current path
     const path = window.location.pathname;
     const parts = path.split('/');

@@ -72,3 +72,28 @@ function getRecordFilterSQL($entity = 'contacts', $alias = '') {
     if (hasPermission("view_own_{$entity}"))      return "{$p}owner_id = {$userId}";
     return '1=0';
 }
+
+// Resolve only known record types; never interpolate user-supplied table names.
+function requireRelatedAccess($type, $id, $edit = false) {
+    $tables = ['contact'=>'contacts', 'company'=>'companies', 'deal'=>'deals', 'task'=>'tasks'];
+    if (!isset($tables[$type]) || $id <= 0) {
+        http_response_code(400);
+        exit(json_encode(['success'=>false,'message'=>'Invalid record']));
+    }
+    $table = $tables[$type];
+    $db = Database::getInstance()->getConnection();
+    $stmt = $db->prepare("SELECT * FROM {$table} WHERE id=? AND deleted_at IS NULL");
+    $stmt->execute([$id]);
+    $record = $stmt->fetch();
+    if ($table === 'tasks') {
+        $owned = $record && ($record['assigned_to'] == getCurrentUserId() || $record['created_by'] == getCurrentUserId());
+        $allowed = $record && ($edit ? (hasPermission('edit_tasks') && (isAdmin() || $owned)) : (isAdmin() || $owned));
+    } else {
+        $allowed = $record && ($edit ? canEditRecord($record['owner_id'], $table) : canViewRecord($record['owner_id'], $table));
+    }
+    if (!$allowed) {
+        http_response_code(403);
+        exit(json_encode(['success'=>false,'message'=>'Permission denied']));
+    }
+    return $record;
+}

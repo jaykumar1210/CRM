@@ -19,6 +19,18 @@ function requireLogin() {
         header('Location: ' . BASE_URL . '/login.php?timeout=1');
         exit;
     }
+    // Refresh account status and role so deactivation or permission changes take effect.
+    $db = Database::getInstance()->getConnection();
+    $stmt = $db->prepare('SELECT u.role_id, r.name AS role_name FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=? AND u.is_active=1 AND u.deleted_at IS NULL');
+    $stmt->execute([getCurrentUserId()]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        logout();
+        header('Location: ' . BASE_URL . '/login.php');
+        exit;
+    }
+    $_SESSION['role_id'] = $user['role_id'];
+    $_SESSION['user_role'] = $user['role_name'];
     $_SESSION['last_activity'] = time();
 }
 

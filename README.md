@@ -42,12 +42,12 @@ Visit: `https://yourdomain.com/crm/`
 - Manager: **jsmith** / password123
 - Staff:   **mjones** / password123
 
-> ⚠️ **Change all passwords after first login!**
+> ⚠️ **Demo credentials are for local testing only. Before exposing the application publicly, change or remove every seeded account and configure HTTPS.**
 
 ---
 
 ## ✅ Verify Installation
-Visit `https://yourdomain.com/crm/verify.php` to check all requirements.
+Run `php verify.php` on the server command line to check requirements (the script is blocked over HTTP).
 **Delete verify.php after confirming it works.**
 
 ---
