@@ -24,7 +24,7 @@ function generateCSRFToken() {
 }
 
 function verifyCSRFToken($token) {
-    return isset($_SESSION[CSRF_TOKEN_NAME]) && hash_equals($_SESSION[CSRF_TOKEN_NAME], $token);
+    return is_string($token) && isset($_SESSION[CSRF_TOKEN_NAME]) && hash_equals($_SESSION[CSRF_TOKEN_NAME], $token);
 }
 
 function formatDate($date, $format = 'M d, Y') {
@@ -130,4 +130,16 @@ function getPriorityBadge($priority) {
     ];
     $class = $map[$priority] ?? 'badge-secondary';
     return "<span class='badge $class'>" . ucfirst($priority) . "</span>";
+}
+
+function requireAjaxMutation() {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        exit(json_encode(['success'=>false,'message'=>'Method not allowed']));
+    }
+    if (!verifyCSRFToken($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) {
+        http_response_code(403);
+        exit(json_encode(['success'=>false,'message'=>'Invalid CSRF token']));
+    }
 }

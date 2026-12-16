@@ -10,6 +10,7 @@ $action=$_GET['action']??''; $model=new Contact();
 try {
     switch($action){
         case 'delete':
+            requireAjaxMutation();
             $id=(int)($_GET['id']??0); if(!$id) throw new Exception('Invalid ID');
             $r=$model->getById($id);
             if(!$r||!canDeleteRecord($r['owner_id'],'contacts')) throw new Exception('Permission denied');

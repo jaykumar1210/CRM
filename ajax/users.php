@@ -9,6 +9,7 @@ requireLogin(); requirePermission('manage_users'); header('Content-Type: applica
 $action=$_GET['action']??''; $model=new User();
 try {
     if($action==='delete'){
+        requireAjaxMutation();
         $id=(int)($_GET['id']??0);
         if(!$id||$id==getCurrentUserId()) throw new Exception('Cannot delete this user');
         $model->delete($id);

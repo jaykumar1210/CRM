@@ -4,6 +4,10 @@
  * Delete this file after successful installation!
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
 $checks = []; $errors = [];
 $checks['PHP >= 7.4'] = version_compare(PHP_VERSION,'7.4.0','>=');
 if(!$checks['PHP >= 7.4']) $errors[] = 'PHP 7.4+ required. Current: '.PHP_VERSION;

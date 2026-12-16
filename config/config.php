@@ -5,7 +5,8 @@
 
 ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
-ini_set('session.cookie_secure', 0);   // Set to 1 for HTTPS
+ini_set('session.cookie_secure', !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 1 : 0);
+ini_set('session.use_strict_mode', 1);
 ini_set('session.cookie_samesite', 'Strict');
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -19,7 +20,8 @@ define('BASE_URL', '/crm');            // Change to your install path
 date_default_timezone_set('America/New_York');
 
 error_reporting(E_ALL);
-ini_set('display_errors', 1);          // Set to 0 in production
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 define('CSRF_TOKEN_NAME', 'csrf_token');
 define('SESSION_TIMEOUT', 3600);
